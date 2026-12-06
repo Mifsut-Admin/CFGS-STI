@@ -282,7 +282,7 @@ details[open] .flecha { transform: rotate(180deg); box-shadow: 0 0 10px color-mi
 .vacio { color: var(--muted); font-size: .9rem; margin: 0; }
 
 /* Botones de toda la asignatura (prueba semestral y todas las preguntas reales) */
-.examenes.destacados { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 4px 0 18px; }
+.examenes.destacados { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin: 4px 0 6px; }
 
 .pie { text-align: center; color: var(--muted); font: .78rem var(--mono); letter-spacing: .05em; margin-top: 26px; opacity: .85; }
 .pie::before { content: "///  "; color: var(--nar); }

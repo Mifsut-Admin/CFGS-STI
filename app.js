@@ -13,23 +13,17 @@ const ESTILO = {
 const enlace = (id, modo) => `examen.html?u=${id}&t=${modo}`;
 const nFallos = (id) => (fallos()[id] || []).length;
 
-// Tipos de examen disponibles para una unidad, con su mejor nota guardada.
-function tipos(id) {
-  const notas = mejores();
-  const lista = ["1", "2", "azar"];
-  if (esOficial(id)) lista.push("oficial");
-  if (nFallos(id)) lista.push("fallos");
-  return lista.map((modo) => ({ modo, nombre: MODOS[modo], nota: notas[`${id}/${modo}`] }));
-}
-
 // Botones de toda la asignatura: la prueba semestral y todas las preguntas reales de sus unidades.
 function principales(m) {
   const notas = mejores();
   const reales = m.unidades.reduce((n, u) => n + ((INDICE.reales || {})[u.id] || 0), 0);
-  return [
+  const pendientes = m.unidades.reduce((n, u) => n + nFallos(u.id), 0);
+  const lista = [
     { modo: "semestral", nombre: MODOS.semestral, n: (INDICE.semestral || {})[m.id] || 40, nota: notas[`${m.id}/semestral`] },
     { modo: "reales", nombre: MODOS.reales, n: reales, nota: notas[`${m.id}/reales`] },
   ];
+  if (pendientes) lista.push({ modo: "fallos", nombre: "Repasar fallos", n: pendientes });
+  return lista;
 }
 
 // Una unidad está superada si tiene aprobados los dos exámenes de 30 preguntas.
@@ -50,15 +44,15 @@ function pintarBotonera(vista) {
 function pintarSaludo() {
   const notas = Object.values(mejores());
   const unidades = INDICE.modulos.flatMap((m) => m.unidades);
-  const superadas = unidades.filter((u) => superada(u.id)).length;
   const pendientes = unidades.reduce((n, u) => n + nFallos(u.id), 0);
+  const aprobadas = INDICE.modulos.filter((m) => (mejores()[`${m.id}/semestral`] ?? 0) >= 5).length;
   const media = notas.length ? notas.reduce((a, b) => a + b, 0) / notas.length : null;
   const n = ALUMNA.nombre;
   let frase;
-  if (!notas.length) frase = `Bienvenida a tu web de estudio, ${n}. Elige una unidad y haz tu primer examen: cada respuesta trae su explicación.`;
-  else if (superadas === unidades.length) frase = `¡Lo has superado todo, ${n}! Repasa los fallos y las autoevaluaciones oficiales para llegar al examen a tope.`;
-  else if (pendientes) frase = `Vas avanzando, ${n}. Tienes ${pendientes} preguntas falladas en el botón rojo «Repaso de fallos» de cada unidad: son las que más te ayudan a subir nota.`;
-  else frase = `¡Muy bien, ${n}! No tienes fallos pendientes. Sigue con la siguiente unidad.`;
+  if (!notas.length) frase = `Bienvenida a tu web de estudio, ${n}. Elige una asignatura y empieza por la prueba semestral: cada respuesta trae su explicación.`;
+  else if (pendientes) frase = `Vas avanzando, ${n}. Tienes ${pendientes} preguntas falladas en el botón rojo «Repasar fallos» de cada asignatura: son las que más te ayudan a subir nota.`;
+  else if (aprobadas === INDICE.modulos.length) frase = `¡Lo tienes, ${n}! Has aprobado las cuatro pruebas. Repasa todas las preguntas reales para llegar al examen a tope.`;
+  else frase = `¡Muy bien, ${n}! No tienes fallos pendientes. Sigue con la siguiente asignatura.`;
   document.getElementById("saludo").innerHTML = `
     <div>
       <h2>${saludo()}, ${esc(n)} 👋</h2>
@@ -67,18 +61,19 @@ function pintarSaludo() {
     <div class="cifras">
       <div class="cifra"><strong>${notas.length}</strong><span>Exámenes hechos</span></div>
       <div class="cifra"><strong>${media === null ? "—" : media.toFixed(1)}</strong><span>Nota media</span></div>
-      <div class="cifra"><strong>${superadas}/${unidades.length}</strong><span>Unidades superadas</span></div>
+      <div class="cifra"><strong>${aprobadas}/${INDICE.modulos.length}</strong><span>Pruebas aprobadas</span></div>
       <div class="cifra"><strong>${pendientes}</strong><span>Fallos por repasar</span></div>
     </div>`;
 }
 
 function pintarFranja() {
+  // Mejor nota de la prueba semestral de cada asignatura.
   document.getElementById("franja").innerHTML = INDICE.modulos.map((m) => {
-    const hechas = m.unidades.filter((u) => superada(u.id)).length;
+    const nota = mejores()[`${m.id}/semestral`];
     return `
       <a class="medidor" href="#${m.id}" style="--color:${ESTILO[m.id].color}">
-        <div class="fila"><span>${esc(m.nombre)}</span><strong>${hechas}/${m.unidades.length}</strong></div>
-        <div class="barra"><span style="width:${(hechas / m.unidades.length) * 100}%"></span></div>
+        <div class="fila"><span>${esc(m.nombre)}</span><strong>${nota === undefined ? "—" : nota.toFixed(1)}</strong></div>
+        <div class="barra"><span style="width:${(nota || 0) * 10}%"></span></div>
       </a>`;
   }).join("");
 }
@@ -86,7 +81,7 @@ function pintarFranja() {
 // Tarjeta que gira al pasar el ratón: delante el examen, detrás "Empezar" con su descripción.
 function botonExamen(id, t) {
   const clase = { "1": "c-violeta", "2": "c-violeta", azar: "c-cian", oficial: "c-azul", fallos: "c-rojo", semestral: "c-verde", reales: "c-azul" }[t.modo];
-  const detalle = t.modo === "fallos" ? `${nFallos(id)} preguntas`
+  const detalle = t.modo === "fallos" ? `${t.n ?? nFallos(id)} preguntas`
     : t.nota !== undefined ? `Mejor nota ${t.nota.toFixed(2)}` : t.modo === "oficial" ? `${(INDICE.reales || {})[id] || 10} preguntas reales`
     : t.modo === "semestral" ? `${t.n} preguntas del examen` : t.modo === "reales" ? `${t.n} preguntas` : "30 preguntas";
   const dorso = { "1": "Preguntas 1 a 30 del tema", "2": "Preguntas 31 a 60 del tema", azar: "30 al azar entre las 60",
@@ -103,37 +98,15 @@ function botonExamen(id, t) {
 
 function vistaModulo(idModulo) {
   const m = INDICE.modulos.find((x) => x.id === idModulo) || INDICE.modulos[0];
-  const color = ESTILO[m.id].color;
-  const abierta = almacen.leer("sti-abierta", null);
   app.innerHTML = `
-    <section class="panel" style="--color:${color}" aria-labelledby="t-mod">
+    <section class="panel" style="--color:${ESTILO[m.id].color}" aria-labelledby="t-mod">
       <div class="modulo-cab">
         <span class="etiqueta">${esc(m.codigo)}</span>
         <h2 id="t-mod">${esc(m.nombre)}</h2>
-        <div class="acciones-mod">
-          <button class="neon c-gris mini" id="abrir-todas" type="button"><span class="txt">Abrir todas</span></button>
-          <button class="neon c-gris mini" id="cerrar-todas" type="button"><span class="txt">Cerrar todas</span></button>
-        </div>
       </div>
-      <p class="ayuda">Para el examen, practica sobre todo las preguntas reales: las de la prueba semestral y las autoevaluaciones. Cada fallo resta un tercio de acierto (en la autoevaluación de una unidad, un sexto).</p>
+      <p class="ayuda">Practica con las preguntas reales: las de la prueba semestral y las de las autoevaluaciones. Cada fallo resta un tercio de acierto.</p>
       <div class="examenes destacados">${principales(m).map((t) => botonExamen(m.id, t)).join("")}</div>
-      ${m.unidades.map((u) => estaLista(u.id) ? `
-        <details class="unidad" data-id="${u.id}" ${abierta === u.id ? "open" : ""}>
-          <summary>
-            <span class="num">${u.n}</span>
-            <span class="tit"><strong>${esc(u.titulo)}</strong>${superada(u.id) ? `<small>✔ Superada</small>` : ""}</span>
-            <span class="flecha" aria-hidden="true">▾</span>
-          </summary>
-          <div class="cuerpo"><div class="examenes">${tipos(u.id).map((t) => botonExamen(u.id, t)).join("")}</div></div>
-        </details>` : `
-        <details class="unidad" disabled>
-          <summary><span class="num">${u.n}</span><span class="tit"><strong>${esc(u.titulo)}</strong><small>En preparación</small></span><span></span></summary>
-        </details>`).join("")}
     </section>`;
-  const todas = [...app.querySelectorAll("details.unidad[data-id]")];
-  todas.forEach((d) => d.addEventListener("toggle", () => { if (d.open) almacen.guardar("sti-abierta", d.dataset.id); }));
-  app.querySelector("#abrir-todas").addEventListener("click", () => todas.forEach((d) => { d.open = true; }));
-  app.querySelector("#cerrar-todas").addEventListener("click", () => todas.forEach((d) => { d.open = false; }));
 }
 
 function enrutar() {

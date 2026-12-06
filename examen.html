@@ -256,19 +256,24 @@
   </div>
 
   <div id="toast" class="toast hidden" role="status"></div>
-  <script src="data/indice.js?v=20261206c"></script>
-  <script src="comun.js?v=20261206c"></script>
-  <script src="fondo.js?v=20261206c"></script>
+  <script src="data/indice.js?v=20261206d"></script>
+  <script src="comun.js?v=20261206d"></script>
+  <script src="fondo.js?v=20261206d"></script>
   <script>
     // Parámetros: ?u=M1_U01&t=1|2|azar|oficial|fallos. Se cargan los archivos de la unidad antes del examen.
     const PARAM = new URLSearchParams(location.search);
     const UNIDAD = PARAM.get("u") || "";
     const MODO = MODOS[PARAM.get("t")] ? PARAM.get("t") : "1";
     // Con ?u=M1..M4 y t=semestral|reales se junta lo oficial de todas las unidades de la asignatura.
-    const ASIGNATURA = (MODO === "semestral" || MODO === "reales") ? INDICE.modulos.find((m) => m.id === UNIDAD) : null;
+    const ASIGNATURA = INDICE.modulos.find((m) => m.id === UNIDAD) || null;
     const ENCONTRADO = ASIGNATURA ? { modulo: ASIGNATURA, unidad: null } : buscar(UNIDAD);
     if (ASIGNATURA) {
-      ASIGNATURA.unidades.filter((u) => esOficial(u.id)).forEach((u) => document.write('<script src="data/' + u.id + '_oficial.js?v=' + VERSION + '"><\/script>'));
+      ASIGNATURA.unidades.forEach((u) => {
+        const conFallos = MODO === "fallos" && (fallos()[u.id] || []).length;
+        if (MODO === "fallos" && !conFallos) return;
+        if (conFallos) document.write('<script src="data/' + u.id + '.js?v=' + VERSION + '"><\/script>');
+        if (esOficial(u.id)) document.write('<script src="data/' + u.id + '_oficial.js?v=' + VERSION + '"><\/script>');
+      });
     } else if (ENCONTRADO && estaLista(UNIDAD)) {
       if (MODO !== "oficial") document.write('<script src="data/' + UNIDAD + '.js?v=' + VERSION + '"><\/script>');
       if (esOficial(UNIDAD) && (MODO === "oficial" || MODO === "fallos")) document.write('<script src="data/' + UNIDAD + '_oficial.js?v=' + VERSION + '"><\/script>');
@@ -282,11 +287,13 @@
     function construirExamen(){
       if(ASIGNATURA){
         // Cada pregunta lleva su unidad (ud) para apuntar el fallo en la unidad correcta.
-        let sel=ASIGNATURA.unidades.flatMap(u=>(BANCO[u.id+"_oficial"]||[]).map((q,i)=>({q:normalizar(q),clave:"o"+i,ud:u.id})));
+        let sel=MODO==="fallos"
+          ? ASIGNATURA.unidades.flatMap(u=>(fallos()[u.id]||[]).map(k=>{const s=String(k),o=s.startsWith("o"),b=o?BANCO[u.id+"_oficial"]:BANCO[u.id],q=b&&b[o?Number(s.slice(1)):Number(s)];return q&&{q:normalizar(q),clave:k,ud:u.id};}).filter(Boolean))
+          : ASIGNATURA.unidades.flatMap(u=>(BANCO[u.id+"_oficial"]||[]).map((q,i)=>({q:normalizar(q),clave:"o"+i,ud:u.id})));
         if(MODO==="semestral") sel=sel.filter(x=>/sali[oó] en la prueba semestral/i.test(x.q.e||""));
         sel=barajar(sel);
         if(!sel.length) return null;
-        const titulo=ASIGNATURA.codigo+" · "+MODOS[MODO].toUpperCase();
+        const titulo=ASIGNATURA.codigo+" · "+(MODO==="fallos"?"REPASAR FALLOS":MODOS[MODO].toUpperCase());
         document.querySelector("h1").textContent=titulo;
         document.title=titulo+" · Examen Online";
         document.getElementById("exam-sub").textContent=ASIGNATURA.nombre;
