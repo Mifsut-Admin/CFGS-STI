@@ -402,3 +402,22 @@ details[open] .flecha { transform: rotate(180deg); box-shadow: 0 0 10px color-mi
   .cabecera > div:not(.animo) { flex: 0 1 auto; }
   .animo { flex: 0 1 540px; margin-left: auto; }
 }
+
+/* ---------- Botonera única: una tarjeta por asignatura, partida en dos ---------- */
+.botonera { grid-template-columns: 1fr !important; }
+.asig {
+  display: grid; gap: 10px; padding: 12px; border-radius: 14px;
+  background: rgba(255, 255, 255, .02); border: 1px solid color-mix(in srgb, var(--color) 40%, transparent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--color) 15%, transparent);
+}
+.asig-cab { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.asig-nom { flex: 1; min-width: 0; font-size: .85rem; line-height: 1.25; }
+.asig-nota { font: 700 1rem var(--tit); color: var(--color); text-shadow: 0 0 8px var(--color); }
+.asig-par { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.botonera .neon.mitad { flex-direction: column; gap: 4px; min-height: 64px; font-size: .68rem; white-space: normal; }
+.neon.mitad .txt { white-space: normal; }
+.neon.mitad small { font: 400 .72rem var(--mono); letter-spacing: .04em; text-transform: none; text-shadow: none; color: var(--text); opacity: .8; }
+.botonera .fallos-asig { min-height: 40px; }
+@media (min-width: 760px) { .botonera { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+@media (min-width: 1140px) { .botonera { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } .asig-nom { font-size: .78rem; } }
+.botonera .preguntame { grid-column: 1 / -1 !important; }

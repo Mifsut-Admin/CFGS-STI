@@ -27,7 +27,7 @@ Los exámenes siguen el formato de evaluación: panel con progreso y navegador d
 
 ## Estructura
 
-- `index.html`, `styles.css`, `app.js`: página de inicio (botonera de asignaturas; en cada asignatura, prueba semestral, todas las preguntas reales y repaso de fallos).
+- `index.html`, `styles.css`, `app.js`: página de inicio (una sola botonera arriba: cada asignatura partida en prueba semestral | todas las preguntas reales, más repaso de fallos).
 - `examen.html`: página de examen (`examen.html?u=M1_U01&t=1|2|azar|oficial|fallos`).
 - `videos.js`: vídeos «Archivo recuperado» (escenas, reproductor, sonido y descarga).
 - `comun.js`: utilidades compartidas (barajado, notas y fallos guardados).
