@@ -104,9 +104,9 @@ selTipo.addEventListener("change", () => { empezar.href = enlace(selUnidad.value
 function botonExamen(id, t) {
   const clase = { "1": "c-violeta", "2": "c-violeta", azar: "c-cian", oficial: "c-azul", fallos: "c-rojo" }[t.modo];
   const detalle = t.modo === "fallos" ? `${nFallos(id)} preguntas`
-    : t.nota !== undefined ? `Mejor nota ${t.nota.toFixed(2)}` : t.modo === "oficial" ? "10 preguntas reales" : "30 preguntas";
+    : t.nota !== undefined ? `Mejor nota ${t.nota.toFixed(2)}` : t.modo === "oficial" ? `${(INDICE.reales || {})[id] || 10} preguntas reales` : "30 preguntas";
   const dorso = { "1": "Preguntas 1 a 30 del tema", "2": "Preguntas 31 a 60 del tema", azar: "30 al azar entre las 60",
-    oficial: "Las de la plataforma, con explicación", fallos: "Acierta y desaparecen" }[t.modo];
+    oficial: "Autoevaluación + prueba semestral", fallos: "Acierta y desaparecen" }[t.modo];
   return `
     <a class="giro ${clase}" href="${enlace(id, t.modo)}" aria-label="${esc(t.nombre)} · ${esc(detalle)}">
       <span class="interior">
@@ -175,7 +175,7 @@ function enrutar() {
     vistaLista("Repasar fallos", "Unidades con preguntas falladas u omitidas. Al acertarlas en el repaso desaparecen de la lista.",
       (id) => nFallos(id) > 0, "fallos", (id) => `${nFallos(id)} preguntas pendientes`);
   } else if (vista === "oficiales") {
-    vistaLista("Autoevaluaciones oficiales", "Las 10 preguntas reales de la plataforma de cada unidad, con explicación.",
+    vistaLista("Autoevaluaciones oficiales", "Las preguntas reales de la plataforma de cada unidad (autoevaluación + prueba semestral de diciembre), con explicación.",
       esOficial, "oficial", (id) => (`${id}/oficial` in mejores() ? `Mejor nota ${mejores()[`${id}/oficial`].toFixed(2)}` : "Sin hacer"));
   } else {
     const id = INDICE.modulos.some((m) => m.id === vista) ? vista : "M1";

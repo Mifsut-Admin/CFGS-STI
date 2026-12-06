@@ -14,6 +14,8 @@ window.INDICE = {
     "M3_U01", "M3_U02", "M3_U03", "M3_U04", "M3_U05", "M3_U06", "M3_U07", "M3_U08",
     "M4_U01", "M4_U02", "M4_U03", "M4_U04", "M4_U05", "M4_U06", "M4_U07", "M4_U08", "M4_U09",
   ],
+  // Nº de preguntas reales por unidad (autoevaluación + prueba semestral de diciembre 2026)
+  reales: {"M1_U01": 12, "M1_U02": 14, "M1_U03": 13, "M1_U04": 11, "M1_U05": 14, "M1_U06": 14, "M1_U07": 10, "M1_U08": 12, "M1_U09": 11, "M2_U01": 16, "M2_U02": 14, "M2_U03": 13, "M2_U04": 15, "M2_U05": 14, "M2_U06": 13, "M3_U01": 13, "M3_U02": 14, "M3_U03": 15, "M3_U04": 15, "M3_U05": 13, "M3_U06": 13, "M3_U07": 13, "M3_U08": 13, "M4_U01": 12, "M4_U02": 12, "M4_U03": 13, "M4_U04": 13, "M4_U05": 12, "M4_U06": 12, "M4_U07": 12, "M4_U08": 12, "M4_U09": 12},
   modulos: [
     {
       id: "M1", codigo: "CIST", nombre: "Configuración de infraestructuras de sistemas de telecomunicaciones",
