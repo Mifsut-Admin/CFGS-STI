@@ -395,13 +395,13 @@
     const fallosTotal = unidades.reduce((n, u) => n + nFallos(u.id), 0);
     const media = notas.length ? notas.reduce((a, b) => a + b, 0) / notas.length : null;
     const sig = siguienteExamen(unidades);
-    const sub = fallosTotal ? `Tienes ${fallosTotal} fallos retenidos. Libéralos en «Repasar fallos».`
+    const sub = fallosTotal ? `Tienes ${fallosTotal} fallos retenidos. Libéralos con el botón rojo «Repaso de fallos» de cada unidad.`
       : !sig ? "Has abierto todas las celdas. Repasa y sal por la puerta grande."
       : notas.length ? `Siguiente celda: ${sig.u.codigo} · U${sig.u.n}. Cada unidad aprobada abre una puerta.`
       : "Cada unidad aprobada abre una celda. Empieza por la primera.";
     return {
       archivo: "EXPEDIENTE_MARIA.MP4", cam: 1,
-      ir: sig ? { href: sig.href, texto: `▶ Empezar ${sig.u.codigo} · U${sig.u.n}` } : { href: "#fallos", texto: "▶ Repasar fallos" },
+      ir: sig ? { href: sig.href, texto: `▶ Empezar ${sig.u.codigo} · U${sig.u.n}` } : { href: "#" + (INDICE.modulos.find((m) => m.unidades.some((u) => nFallos(u.id)))?.id || "M1"), texto: "▶ Repasar fallos" },
       ...secuencia([
         arranque(["SISTEMA STI-IA · v26.11", "CONEXIÓN CON CONTROL… OK", "ANALIZANDO EXPEDIENTE…", "ACCESO CONCEDIDO"], "EXPEDIENTE_MARIA.MP4"),
         portada("ARCHIVO RECUPERADO", "Expediente de estudio · Sistemas de Telecomunicaciones e Informáticos"),

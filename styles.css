@@ -178,9 +178,6 @@ a { color: inherit; }
 .barra { height: 6px; margin-top: 9px; border-radius: 3px; background: rgba(255, 255, 255, .07); overflow: hidden; }
 .barra span { display: block; height: 100%; background: linear-gradient(90deg, color-mix(in srgb, var(--color, var(--cyan)) 50%, transparent), var(--color, var(--cyan))); box-shadow: 0 0 10px var(--color, var(--cyan)); }
 
-/* ---------- Lanzador rápido con desplegables ---------- */
-.lanzador { display: grid; grid-template-columns: 1fr; gap: 12px; }
-.lanzador label { display: grid; gap: 6px; min-width: 0; font: .78rem var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); text-shadow: 0 0 6px rgba(98, 231, 242, .5); }
 select {
   width: 100%; min-height: 46px; padding: 10px 38px 10px 12px; border-radius: 10px;
   font: 600 .92rem system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text); text-transform: none; letter-spacing: 0; text-shadow: none;
@@ -196,7 +193,6 @@ select {
 select:hover { border-color: rgba(98, 231, 242, .7); box-shadow: 0 0 12px rgba(98, 231, 242, .25), inset 0 0 12px rgba(98, 231, 242, .1); }
 select:focus { outline: none; border-color: var(--nar); box-shadow: 0 0 0 1px var(--nar), 0 0 16px rgba(255, 132, 0, .45); }
 option { background: #0b0e16; color: var(--text); }
-.lanzador .neon { min-height: 46px; }
 
 /* ---------- Asignatura ---------- */
 .modulo-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
@@ -285,18 +281,8 @@ details[open] .flecha { transform: rotate(180deg); box-shadow: 0 0 10px color-mi
 @media (hover: none) { .giro:active .frente { color: #fff; box-shadow: 0 0 20px var(--c2); } }
 .vacio { color: var(--muted); font-size: .9rem; margin: 0; }
 
-/* ---------- Listas de fallos y autoevaluaciones ---------- */
-.fallos-lista { display: grid; gap: 10px; }
-.fallo {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 13px; border-radius: 10px;
-  background: rgba(255, 255, 255, .02); border: 1px solid rgba(255, 102, 125, .3);
-  transition: box-shadow .25s, border-color .25s;
-}
-.fallo:hover { box-shadow: 0 0 14px rgba(172, 232, 255, .12); }
-.fallo span { min-width: 0; overflow-wrap: anywhere; font-size: .9rem; }
-.fallo span strong { font: 700 .8rem var(--tit); letter-spacing: .05em; margin-right: 4px; }
-.fallo small { font-family: var(--mono); letter-spacing: .04em; }
-.fallo .neon { flex: none; }
+/* Botones de toda la asignatura (prueba semestral y todas las preguntas reales) */
+.examenes.destacados { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 4px 0 18px; }
 
 .pie { text-align: center; color: var(--muted); font: .78rem var(--mono); letter-spacing: .05em; margin-top: 26px; opacity: .85; }
 .pie::before { content: "///  "; color: var(--nar); }
@@ -315,11 +301,9 @@ details[open] .flecha { transform: rotate(180deg); box-shadow: 0 0 10px color-mi
 
 /* ---------- Tablet ---------- */
 @media (min-width: 640px) {
-  .botonera { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .botonera { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .botonera .neon { font-size: .7rem; }
   .franja { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .lanzador { grid-template-columns: 1fr 1fr 1fr auto; align-items: end; }
-  .lanzador .neon { padding-left: 22px; padding-right: 22px; }
   .examenes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .modulo-cab h2 { flex: 1 1 auto; }
   .cabecera h1 { font-size: 1.4rem; }
@@ -327,8 +311,8 @@ details[open] .flecha { transform: rotate(180deg); box-shadow: 0 0 10px color-mi
 /* ---------- Escritorio ---------- */
 @media (min-width: 980px) {
   .envoltorio { padding: 18px 24px 48px; }
-  .botonera { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .botonera.con-preguntame { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .botonera { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .botonera.con-preguntame { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .botonera .preguntame { grid-column: auto; }
   .botonera .neon { font-size: .56rem; letter-spacing: .03em; padding-left: 4px; padding-right: 4px; }
   .franja { grid-template-columns: repeat(4, minmax(0, 1fr)); }

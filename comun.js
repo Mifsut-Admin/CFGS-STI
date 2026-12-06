@@ -8,7 +8,7 @@ const ALUMNA = { nombre: "María", completo: "María Oyonarte" };
 const NOTEBOOK = "https://notebook.google.com/notebook/3e7a706b-d691-46a8-876e-c6b363262ef4/preview";
 
 // Versión de los archivos: cámbiala al publicar para que el navegador no use copias antiguas.
-const VERSION = "20261206b";
+const VERSION = "20261206c";
 
 function saludo() {
   const h = new Date().getHours();
@@ -80,4 +80,6 @@ const MODOS = {
   azar: "Aleatorio",
   oficial: "Autoevaluación oficial",
   fallos: "Repaso de fallos",
+  semestral: "Prueba semestral",
+  reales: "Todas las preguntas reales",
 };

@@ -256,16 +256,20 @@
   </div>
 
   <div id="toast" class="toast hidden" role="status"></div>
-  <script src="data/indice.js?v=20261206b"></script>
-  <script src="comun.js?v=20261206b"></script>
-  <script src="fondo.js?v=20261206b"></script>
+  <script src="data/indice.js?v=20261206c"></script>
+  <script src="comun.js?v=20261206c"></script>
+  <script src="fondo.js?v=20261206c"></script>
   <script>
     // Parámetros: ?u=M1_U01&t=1|2|azar|oficial|fallos. Se cargan los archivos de la unidad antes del examen.
     const PARAM = new URLSearchParams(location.search);
     const UNIDAD = PARAM.get("u") || "";
     const MODO = MODOS[PARAM.get("t")] ? PARAM.get("t") : "1";
-    const ENCONTRADO = buscar(UNIDAD);
-    if (ENCONTRADO && estaLista(UNIDAD)) {
+    // Con ?u=M1..M4 y t=semestral|reales se junta lo oficial de todas las unidades de la asignatura.
+    const ASIGNATURA = (MODO === "semestral" || MODO === "reales") ? INDICE.modulos.find((m) => m.id === UNIDAD) : null;
+    const ENCONTRADO = ASIGNATURA ? { modulo: ASIGNATURA, unidad: null } : buscar(UNIDAD);
+    if (ASIGNATURA) {
+      ASIGNATURA.unidades.filter((u) => esOficial(u.id)).forEach((u) => document.write('<script src="data/' + u.id + '_oficial.js?v=' + VERSION + '"><\/script>'));
+    } else if (ENCONTRADO && estaLista(UNIDAD)) {
       if (MODO !== "oficial") document.write('<script src="data/' + UNIDAD + '.js?v=' + VERSION + '"><\/script>');
       if (esOficial(UNIDAD) && (MODO === "oficial" || MODO === "fallos")) document.write('<script src="data/' + UNIDAD + '_oficial.js?v=' + VERSION + '"><\/script>');
     }
@@ -276,6 +280,22 @@
     // Botón «Pregúntame»: solo se muestra si hay cuaderno configurado en comun.js.
     if(NOTEBOOK){const enlace=document.getElementById("preguntame"); enlace.href=NOTEBOOK; enlace.classList.remove("hidden");}
     function construirExamen(){
+      if(ASIGNATURA){
+        // Cada pregunta lleva su unidad (ud) para apuntar el fallo en la unidad correcta.
+        let sel=ASIGNATURA.unidades.flatMap(u=>(BANCO[u.id+"_oficial"]||[]).map((q,i)=>({q:normalizar(q),clave:"o"+i,ud:u.id})));
+        if(MODO==="semestral") sel=sel.filter(x=>/sali[oó] en la prueba semestral/i.test(x.q.e||""));
+        sel=barajar(sel);
+        if(!sel.length) return null;
+        const titulo=ASIGNATURA.codigo+" · "+MODOS[MODO].toUpperCase();
+        document.querySelector("h1").textContent=titulo;
+        document.title=titulo+" · Examen Online";
+        document.getElementById("exam-sub").textContent=ASIGNATURA.nombre;
+        document.querySelectorAll(".agente-home-link").forEach(a=>a.href="index.html#"+ASIGNATURA.id);
+        return sel.map(({q,clave,ud},id)=>{
+          const opciones=ordenarOpciones(q.o,q.c);
+          return {id,clave,ud,question:q.p,options:opciones.map(o=>o.texto),correctAnswer:opciones.findIndex(o=>o.correcta),explanation:q.e||""};
+        });
+      }
       if(!ENCONTRADO || !estaLista(UNIDAD)) return null;
       const banco=BANCO[UNIDAD]||[], oficial=BANCO[UNIDAD+"_oficial"]||[];
       const delBanco=i=>banco[i]&&{q:normalizar(banco[i]),clave:i};
@@ -768,12 +788,13 @@
         record=clave in notas && score>notas[clave];
         if(!(clave in notas) || score>notas[clave]){notas[clave]=score; almacen.guardar("sti-mejores",notas);}
       }
-      const todos=fallos(), lista=new Set(todos[UNIDAD]||[]);
+      const todos=fallos();
       order.forEach(i=>{
-        const r=results.find(x=>x.qIndex===i), clave=quizData[i].clave;
+        const r=results.find(x=>x.qIndex===i), clave=quizData[i].clave, ud=quizData[i].ud||UNIDAD;
+        const lista=new Set(todos[ud]||[]);
         if(r && r.outcome==="ok") lista.delete(clave); else lista.add(clave);
+        todos[ud]=[...lista];
       });
-      todos[UNIDAD]=[...lista];
       almacen.guardar("sti-fallos",todos);
       return record;
     }

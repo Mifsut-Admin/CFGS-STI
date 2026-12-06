@@ -1,4 +1,5 @@
-// Página de inicio CFGS STI: botonera de asignaturas, lanzador con desplegables y unidades desplegables.
+// Página de inicio CFGS STI: botonera de asignaturas y, en cada asignatura, una sola botonera para todo:
+// arriba la prueba semestral y todas las preguntas reales; debajo, los exámenes de cada unidad.
 // Los exámenes se abren en examen.html?u=<unidad>&t=<1|2|azar|oficial|fallos>.
 // Datos: data/indice.js (módulos y unidades) y, en el navegador, la mejor nota y los fallos (comun.js).
 
@@ -21,6 +22,16 @@ function tipos(id) {
   return lista.map((modo) => ({ modo, nombre: MODOS[modo], nota: notas[`${id}/${modo}`] }));
 }
 
+// Botones de toda la asignatura: la prueba semestral y todas las preguntas reales de sus unidades.
+function principales(m) {
+  const notas = mejores();
+  const reales = m.unidades.reduce((n, u) => n + ((INDICE.reales || {})[u.id] || 0), 0);
+  return [
+    { modo: "semestral", nombre: MODOS.semestral, n: (INDICE.semestral || {})[m.id] || 40, nota: notas[`${m.id}/semestral`] },
+    { modo: "reales", nombre: MODOS.reales, n: reales, nota: notas[`${m.id}/reales`] },
+  ];
+}
+
 // Una unidad está superada si tiene aprobados los dos exámenes de 30 preguntas.
 function superada(id) {
   const n = mejores();
@@ -29,8 +40,6 @@ function superada(id) {
 
 function pintarBotonera(vista) {
   const botones = INDICE.modulos.map((m) => ({ href: `#${m.id}`, clase: ESTILO[m.id].clase, texto: m.codigo, id: m.id, titulo: m.nombre }));
-  botones.push({ href: "#oficiales", clase: "c-azul", texto: "Autoevaluaciones", id: "oficiales", titulo: "Autoevaluaciones oficiales de la plataforma" });
-  botones.push({ href: "#fallos", clase: "c-rojo", texto: "Repasar fallos", id: "fallos", titulo: "Unidades con preguntas falladas" });
   document.getElementById("botonera").innerHTML = botones.map((b) => `
     <a class="neon ${b.clase}" href="${b.href}" title="${esc(b.titulo)}" aria-pressed="${vista === b.id}"><span class="txt">${esc(b.texto)}</span></a>`).join("") + (NOTEBOOK ? `
     <a class="neon c-verde preguntame" href="${NOTEBOOK}" target="_blank" rel="noopener" title="Resolver dudas con el cuaderno de NotebookLM"><span class="txt">❓ Pregúntame</span></a>` : "");
@@ -48,7 +57,7 @@ function pintarSaludo() {
   let frase;
   if (!notas.length) frase = `Bienvenida a tu web de estudio, ${n}. Elige una unidad y haz tu primer examen: cada respuesta trae su explicación.`;
   else if (superadas === unidades.length) frase = `¡Lo has superado todo, ${n}! Repasa los fallos y las autoevaluaciones oficiales para llegar al examen a tope.`;
-  else if (pendientes) frase = `Vas avanzando, ${n}. Tienes ${pendientes} preguntas falladas esperando en «Repasar fallos»: son las que más te ayudan a subir nota.`;
+  else if (pendientes) frase = `Vas avanzando, ${n}. Tienes ${pendientes} preguntas falladas en el botón rojo «Repaso de fallos» de cada unidad: son las que más te ayudan a subir nota.`;
   else frase = `¡Muy bien, ${n}! No tienes fallos pendientes. Sigue con la siguiente unidad.`;
   document.getElementById("saludo").innerHTML = `
     <div>
@@ -74,39 +83,15 @@ function pintarFranja() {
   }).join("");
 }
 
-// Lanzador: asignatura → unidad → tipo de examen.
-const selModulo = document.getElementById("sel-modulo");
-const selUnidad = document.getElementById("sel-unidad");
-const selTipo = document.getElementById("sel-tipo");
-const empezar = document.getElementById("empezar");
-
-function rellenarLanzador(idModulo) {
-  selModulo.innerHTML = INDICE.modulos.map((m) => `<option value="${m.id}">${esc(m.codigo)} · ${esc(m.nombre)}</option>`).join("");
-  if (idModulo) selModulo.value = idModulo;
-  rellenarUnidades();
-}
-function rellenarUnidades() {
-  const m = INDICE.modulos.find((x) => x.id === selModulo.value);
-  selUnidad.innerHTML = m.unidades.filter((u) => estaLista(u.id))
-    .map((u) => `<option value="${u.id}">U${u.n} · ${esc(u.titulo)}</option>`).join("");
-  rellenarTipos();
-}
-function rellenarTipos() {
-  selTipo.innerHTML = tipos(selUnidad.value).map((t) =>
-    `<option value="${t.modo}">${esc(t.nombre)}${t.modo === "fallos" ? ` (${nFallos(selUnidad.value)})` : ""}${t.nota !== undefined ? ` · mejor ${t.nota.toFixed(2)}` : ""}</option>`).join("");
-  empezar.href = enlace(selUnidad.value, selTipo.value);
-}
-selModulo.addEventListener("change", rellenarUnidades);
-selUnidad.addEventListener("change", rellenarTipos);
-selTipo.addEventListener("change", () => { empezar.href = enlace(selUnidad.value, selTipo.value); });
-
 // Tarjeta que gira al pasar el ratón: delante el examen, detrás "Empezar" con su descripción.
 function botonExamen(id, t) {
-  const clase = { "1": "c-violeta", "2": "c-violeta", azar: "c-cian", oficial: "c-azul", fallos: "c-rojo" }[t.modo];
+  const clase = { "1": "c-violeta", "2": "c-violeta", azar: "c-cian", oficial: "c-azul", fallos: "c-rojo", semestral: "c-verde", reales: "c-azul" }[t.modo];
   const detalle = t.modo === "fallos" ? `${nFallos(id)} preguntas`
-    : t.nota !== undefined ? `Mejor nota ${t.nota.toFixed(2)}` : t.modo === "oficial" ? `${(INDICE.reales || {})[id] || 10} preguntas reales` : "30 preguntas";
+    : t.nota !== undefined ? `Mejor nota ${t.nota.toFixed(2)}` : t.modo === "oficial" ? `${(INDICE.reales || {})[id] || 10} preguntas reales`
+    : t.modo === "semestral" ? `${t.n} preguntas del examen` : t.modo === "reales" ? `${t.n} preguntas` : "30 preguntas";
   const dorso = { "1": "Preguntas 1 a 30 del tema", "2": "Preguntas 31 a 60 del tema", azar: "30 al azar entre las 60",
-    oficial: "Autoevaluación + prueba semestral", fallos: "Acierta y desaparecen" }[t.modo];
+    oficial: "Autoevaluación + prueba semestral", fallos: "Acierta y desaparecen",
+    semestral: "Las 40 de diciembre, mezcladas", reales: "Todas las unidades, mezcladas" }[t.modo];
   return `
     <a class="giro ${clase}" href="${enlace(id, t.modo)}" aria-label="${esc(t.nombre)} · ${esc(detalle)}">
       <span class="interior">
@@ -130,6 +115,8 @@ function vistaModulo(idModulo) {
           <button class="neon c-gris mini" id="cerrar-todas" type="button"><span class="txt">Cerrar todas</span></button>
         </div>
       </div>
+      <p class="ayuda">Para el examen, practica sobre todo las preguntas reales: las de la prueba semestral y las autoevaluaciones. Cada fallo resta un tercio de acierto (en la autoevaluación de una unidad, un sexto).</p>
+      <div class="examenes destacados">${principales(m).map((t) => botonExamen(m.id, t)).join("")}</div>
       ${m.unidades.map((u) => estaLista(u.id) ? `
         <details class="unidad" data-id="${u.id}" ${abierta === u.id ? "open" : ""}>
           <summary>
@@ -147,23 +134,6 @@ function vistaModulo(idModulo) {
   todas.forEach((d) => d.addEventListener("toggle", () => { if (d.open) almacen.guardar("sti-abierta", d.dataset.id); }));
   app.querySelector("#abrir-todas").addEventListener("click", () => todas.forEach((d) => { d.open = true; }));
   app.querySelector("#cerrar-todas").addEventListener("click", () => todas.forEach((d) => { d.open = false; }));
-  rellenarLanzador(m.id);
-}
-
-// Listado de unidades de todas las asignaturas que cumplen un filtro (oficiales o con fallos).
-function vistaLista(titulo, ayuda, filtro, modo, detalle) {
-  const filas = INDICE.modulos.flatMap((m) => m.unidades.filter((u) => estaLista(u.id) && filtro(u.id)).map((u) => ({ m, u })));
-  app.innerHTML = `
-    <section class="panel">
-      <h2>${esc(titulo)}</h2>
-      <p class="ayuda">${esc(ayuda)}</p>
-      ${filas.length ? `<div class="fallos-lista">${filas.map(({ m, u }) => `
-        <div class="fallo" style="border-color:${ESTILO[m.id].color}55">
-          <span><strong>${esc(m.codigo)} · U${u.n}</strong> ${esc(u.titulo)}<br><small style="color:var(--muted)">${esc(detalle(u.id))}</small></span>
-          <a class="neon ${modo === "fallos" ? "c-rojo" : "c-azul"} mini" href="${enlace(u.id, modo)}"><span class="txt">Empezar</span></a>
-        </div>`).join("")}</div>` : `<p class="vacio">No hay nada aquí todavía. Haz algún examen y vuelve.</p>`}
-    </section>`;
-  rellenarLanzador();
 }
 
 function enrutar() {
@@ -171,17 +141,9 @@ function enrutar() {
   pintarBotonera(vista);
   pintarSaludo();
   pintarFranja();
-  if (vista === "fallos") {
-    vistaLista("Repasar fallos", "Unidades con preguntas falladas u omitidas. Al acertarlas en el repaso desaparecen de la lista.",
-      (id) => nFallos(id) > 0, "fallos", (id) => `${nFallos(id)} preguntas pendientes`);
-  } else if (vista === "oficiales") {
-    vistaLista("Autoevaluaciones oficiales", "Las preguntas reales de la plataforma de cada unidad (autoevaluación + prueba semestral de diciembre), con explicación.",
-      esOficial, "oficial", (id) => (`${id}/oficial` in mejores() ? `Mejor nota ${mejores()[`${id}/oficial`].toFixed(2)}` : "Sin hacer"));
-  } else {
-    const id = INDICE.modulos.some((m) => m.id === vista) ? vista : "M1";
-    almacen.guardar("sti-modulo", id);
-    vistaModulo(id);
-  }
+  const id = INDICE.modulos.some((m) => m.id === vista) ? vista : "M1";
+  almacen.guardar("sti-modulo", id);
+  vistaModulo(id);
 }
 window.addEventListener("hashchange", enrutar);
 // Al volver de un examen con el botón Atrás, actualiza notas y fallos.
