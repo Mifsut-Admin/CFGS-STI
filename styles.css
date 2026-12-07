@@ -432,3 +432,12 @@ details[open] .flecha { transform: rotate(180deg); box-shadow: 0 0 10px color-mi
 @media (min-width: 760px) { .botonera { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
 @media (min-width: 1140px) { .botonera { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } .asig-nom { font-size: .78rem; } }
 .botonera .preguntame { grid-column: 1 / -1 !important; }
+
+/* ---------- Alineación: todas las tarjetas con las mismas alturas ---------- */
+.asig { display: flex; flex-direction: column; }
+.asig-cab { min-height: 3.1rem; }
+.asig-sec.eval { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.asig-sec.eval .imp-maria { margin-left: 0; }
+.botonera .reales-par .mitad { height: 68px; min-height: 68px; }
+.botonera .doc-asig { height: 54px; min-height: 54px; }
+.asig-sec.doc { margin-top: auto; }
