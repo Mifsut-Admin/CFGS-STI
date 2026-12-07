@@ -448,9 +448,9 @@
   </div>
 
   <div id="toast" class="toast hidden" role="status"></div>
-  <script src="data/indice.js?v=20261207o"></script>
-  <script src="comun.js?v=20261207o"></script>
-  <script src="fondo.js?v=20261207o"></script>
+  <script src="data/indice.js?v=20261207p"></script>
+  <script src="comun.js?v=20261207p"></script>
+  <script src="fondo.js?v=20261207p"></script>
   <script>
     // Parámetros: ?u=M1_U01&t=1|2|azar|oficial|fallos. Se cargan los archivos de la unidad antes del examen.
     const PARAM = new URLSearchParams(location.search);
@@ -504,7 +504,7 @@
           :MODO==="doc1"?"examen.html?u="+ASIGNATURA.id+"&t=doc2":"";
         if(sigHref) document.querySelectorAll(".sig-test").forEach(a=>{a.href=sigHref;a.hidden=false;});
         return sel.map(({q,clave,ud},id)=>{
-          const opciones=ordenarOpciones(q.o,q.c);
+          const opciones=String(clave).startsWith("o")?q.o.map((texto,i)=>({texto,correcta:i===q.c})):ordenarOpciones(q.o,q.c); // oficiales: mismo orden que en la plataforma
           return {id,clave,ud,oficial:String(clave).startsWith("o"),question:q.p,options:opciones.map(o=>o.texto),correctAnswer:opciones.findIndex(o=>o.correcta),explanation:q.e||""};
         });
       }
@@ -527,7 +527,7 @@
       document.getElementById("exam-sub").textContent=unidad.titulo;
       document.querySelectorAll(".agente-home-link").forEach(a=>a.href="index.html#"+modulo.id);
       return sel.map(({q,clave},id)=>{
-        const opciones=ordenarOpciones(q.o,q.c);
+        const opciones=String(clave).startsWith("o")?q.o.map((texto,i)=>({texto,correcta:i===q.c})):ordenarOpciones(q.o,q.c); // oficiales: mismo orden que en la plataforma
         return {id,clave,oficial:String(clave).startsWith("o"),question:q.p,options:opciones.map(o=>o.texto),correctAnswer:opciones.findIndex(o=>o.correcta),explanation:q.e||""};
       });
     }
