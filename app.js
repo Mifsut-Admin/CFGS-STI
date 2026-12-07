@@ -1,7 +1,7 @@
 // Página de inicio CFGS STI: una sola botonera arriba. Cada asignatura es una tarjeta partida en dos
-// en dos bloques separados: TESTS DE EVALUACIÓN (solo preguntas oficiales: prueba semestral, tests de 30 reales
+// en dos bloques separados: TESTS DE EVALUACIÓN (solo preguntas oficiales: tests de 30 reales
 // y repaso de fallos) y TESTS DE LA DOCUMENTACIÓN (solo preguntas de práctica sacadas del temario).
-// Los exámenes se abren en examen.html?u=<asignatura>&t=<semestral|reales&n=<nº>|fallos|doc1|doc2>.
+// Los exámenes se abren en examen.html?u=<asignatura>&t=<reales&n=<nº>|fallos|doc1|doc2>.
 // Datos: data/indice.js (módulos y unidades) y, en el navegador, la mejor nota y los fallos (comun.js).
 
 const ESTILO = {
@@ -27,7 +27,7 @@ function pintarBotonera() {
   const tarjetas = INDICE.modulos.map((m) => {
     const reales = m.unidades.reduce((n, u) => n + ((INDICE.reales || {})[u.id] || 0), 0);
     const pendientes = m.unidades.reduce((n, u) => n + nFallosEval(u.id), 0);
-    const nota = notas[`${m.id}/semestral`];
+    const nota = notas[`${m.id}/reales`];
     const clase = ESTILO[m.id].clase;
     // Las preguntas reales se reparten en tests de 30; el último se completa repitiendo preguntas del principio.
     const testsReales = (total) => Array.from({ length: Math.ceil(total / POR_EXAMEN) }, (_, k) => {
@@ -41,10 +41,9 @@ function pintarBotonera() {
       <div class="asig-cab">
         <span class="etiqueta">${esc(m.codigo)}</span>
         <span class="asig-nom">${esc(m.nombre)}</span>
-        <strong class="asig-nota" title="Mejor nota en la prueba semestral">${nota === undefined ? "—" : nota.toFixed(1)}</strong>
+        <strong class="asig-nota" title="Mejor nota en los tests de preguntas reales">${nota === undefined ? "—" : nota.toFixed(1)}</strong>
       </div>
       <div class="asig-sec eval">⭐ Tests de evaluación <span class="imp-maria">IMPORTANTE MARÍA</span></div>
-      ${mitad("semestral", "Prueba semestral", `${(INDICE.semestral || {})[m.id] || 40} preguntas`).replace("mitad", "mitad semestral-asig")}
       <div class="asig-sub">Preguntas reales en tests de ${POR_EXAMEN} · ${reales} en total</div>
       <div class="asig-par reales-par">${testsReales(reales)}
       </div>
