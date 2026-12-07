@@ -8,7 +8,7 @@ const ALUMNA = { nombre: "María", completo: "María Oyonarte" };
 const NOTEBOOK = "https://notebook.google.com/notebook/3e7a706b-d691-46a8-876e-c6b363262ef4/preview";
 
 // Versión de los archivos: cámbiala al publicar para que el navegador no use copias antiguas.
-const VERSION = "20261207a";
+const VERSION = "20261207b";
 
 function saludo() {
   const h = new Date().getHours();
@@ -24,8 +24,8 @@ function mensajeNota(nota) {
   return `Esta vez no ha salido, ${n}, pero cada fallo es una explicación que te acerca al aprobado. Repite las falladas, ¡tú puedes!`;
 }
 const POR_EXAMEN = 30;
-// Preguntas del botón «Práctica mezclada» de cada asignatura (práctica + reales, al azar).
-const PRACTICA = 40;
+// Preguntas del botón «Test de la documentación» (solo preguntas de práctica sacadas del temario, al azar).
+const DOCUMENTACION = 40;
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -84,5 +84,5 @@ const MODOS = {
   fallos: "Repaso de fallos",
   semestral: "Prueba semestral",
   reales: "Todas las preguntas reales",
-  practica: "Práctica mezclada",
+  documentacion: "Test de la documentación",
 };
