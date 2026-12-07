@@ -51,6 +51,8 @@
     .feedback-explanation{font-weight:600;margin-top:10px;font-size:.95rem;color:#f0f0f0;text-shadow:none}
     .feedback-fundamento{display:block;margin-top:6px}
     .exp-tit{display:inline-block;margin-top:8px}
+    .importante{display:inline-block;margin:0 8px 6px 0;padding:3px 10px;border-radius:999px;font-size:.75rem;font-weight:800;letter-spacing:.05em;color:#1a1200;background:linear-gradient(90deg,#ffd34d,#ffa61f);box-shadow:0 0 12px rgba(255,190,40,.6);text-shadow:none;vertical-align:middle}
+    #question-text .importante{display:table}
     #navigation-buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:14px;align-items:center;}
     .hidden{display:none!important}
     .option.disabled{cursor:default;background:rgba(60,60,60,.6)!important;color:#aaa!important;border-color:#555!important;box-shadow:none!important}
@@ -257,9 +259,9 @@
   </div>
 
   <div id="toast" class="toast hidden" role="status"></div>
-  <script src="data/indice.js?v=20261206i"></script>
-  <script src="comun.js?v=20261206i"></script>
-  <script src="fondo.js?v=20261206i"></script>
+  <script src="data/indice.js?v=20261207a"></script>
+  <script src="comun.js?v=20261207a"></script>
+  <script src="fondo.js?v=20261207a"></script>
   <script>
     // Parámetros: ?u=M1_U01&t=1|2|azar|oficial|fallos. Se cargan los archivos de la unidad antes del examen.
     const PARAM = new URLSearchParams(location.search);
@@ -272,7 +274,7 @@
       ASIGNATURA.unidades.forEach((u) => {
         const conFallos = MODO === "fallos" && (fallos()[u.id] || []).length;
         if (MODO === "fallos" && !conFallos) return;
-        if (conFallos) document.write('<script src="data/' + u.id + '.js?v=' + VERSION + '"><\/script>');
+        if (conFallos || MODO === "practica") document.write('<script src="data/' + u.id + '.js?v=' + VERSION + '"><\/script>');
         if (esOficial(u.id)) document.write('<script src="data/' + u.id + '_oficial.js?v=' + VERSION + '"><\/script>');
       });
     } else if (ENCONTRADO && estaLista(UNIDAD)) {
@@ -291,6 +293,7 @@
         let sel=MODO==="fallos"
           ? ASIGNATURA.unidades.flatMap(u=>(fallos()[u.id]||[]).map(k=>{const s=String(k),o=s.startsWith("o"),b=o?BANCO[u.id+"_oficial"]:BANCO[u.id],q=b&&b[o?Number(s.slice(1)):Number(s)];return q&&{q:normalizar(q),clave:k,ud:u.id};}).filter(Boolean))
           : ASIGNATURA.unidades.flatMap(u=>(BANCO[u.id+"_oficial"]||[]).map((q,i)=>({q:normalizar(q),clave:"o"+i,ud:u.id})));
+        if(MODO==="practica") sel=barajar(sel.concat(ASIGNATURA.unidades.flatMap(u=>(BANCO[u.id]||[]).map((q,i)=>({q:normalizar(q),clave:i,ud:u.id}))))).slice(0,PRACTICA);
         if(MODO==="semestral") sel=sel.filter(x=>/sali[oó] en la prueba semestral/i.test(x.q.e||""));
         sel=barajar(sel);
         if(!sel.length) return null;
@@ -301,7 +304,7 @@
         document.querySelectorAll(".agente-home-link").forEach(a=>a.href="index.html#"+ASIGNATURA.id);
         return sel.map(({q,clave,ud},id)=>{
           const opciones=ordenarOpciones(q.o,q.c);
-          return {id,clave,ud,question:q.p,options:opciones.map(o=>o.texto),correctAnswer:opciones.findIndex(o=>o.correcta),explanation:q.e||""};
+          return {id,clave,ud,oficial:String(clave).startsWith("o"),question:q.p,options:opciones.map(o=>o.texto),correctAnswer:opciones.findIndex(o=>o.correcta),explanation:q.e||""};
         });
       }
       if(!ENCONTRADO || !estaLista(UNIDAD)) return null;
@@ -324,7 +327,7 @@
       document.querySelectorAll(".agente-home-link").forEach(a=>a.href="index.html#"+modulo.id);
       return sel.map(({q,clave},id)=>{
         const opciones=ordenarOpciones(q.o,q.c);
-        return {id,clave,question:q.p,options:opciones.map(o=>o.texto),correctAnswer:opciones.findIndex(o=>o.correcta),explanation:q.e||""};
+        return {id,clave,oficial:String(clave).startsWith("o"),question:q.p,options:opciones.map(o=>o.texto),correctAnswer:opciones.findIndex(o=>o.correcta),explanation:q.e||""};
       });
     }
 
@@ -469,7 +472,7 @@
       feedbackContainerEl.textContent="";
       const question=currentQ();
       questionCounterEl.textContent="Pregunta "+(currentQuestionIndex+1)+" de "+order.length;
-      questionTextEl.textContent=question.question;
+      questionTextEl.innerHTML=(question.oficial?'<span class="importante">⭐ IMPORTANTE · pregunta de la web oficial</span>':'')+escapeHtml(question.question);
       optionsContainerEl.innerHTML="";
       prepareQuestionOptions(question).forEach((optionIndex,visibleIndex)=>{
         const option=document.createElement("div");
@@ -644,7 +647,7 @@
         const chosen=result&&result.chosen!==null?question.options[result.chosen]:"No respondida";
         const correctIndex=result?result.correct:question.correctAnswer;
         const correct=question.options[correctIndex];
-        html+='<div class="breakdown-item"><p class="q-text"><span class="pill '+statusClass[outcome]+'">'+statusText[outcome]+'</span> <strong>Pregunta '+(index+1)+':</strong> '+escapeHtml(question.question)+'</p><p class="chosen-ans"><strong>Tu respuesta:</strong> '+escapeHtml(chosen)+'</p><p class="correct-ans"><strong>Respuesta correcta:</strong> '+escapeHtml(correct)+'</p><p class="explanation">'+formatExplanation(question.explanation)+'</p></div>';
+        html+='<div class="breakdown-item"><p class="q-text"><span class="pill '+statusClass[outcome]+'">'+statusText[outcome]+'</span> <strong>Pregunta '+(index+1)+':</strong> '+(question.oficial?'<span class="importante">⭐ IMPORTANTE</span> ':'')+escapeHtml(question.question)+'</p><p class="chosen-ans"><strong>Tu respuesta:</strong> '+escapeHtml(chosen)+'</p><p class="correct-ans"><strong>Respuesta correcta:</strong> '+escapeHtml(correct)+'</p><p class="explanation">'+formatExplanation(question.explanation)+'</p></div>';
       });
       if(!visibleRows.length) html+='<p style="text-align:center; padding: 20px 0;">No hay preguntas en este filtro.</p>';
       html+='<div style="text-align:center;margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">';

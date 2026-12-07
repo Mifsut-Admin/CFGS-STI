@@ -1,6 +1,7 @@
 // Página de inicio CFGS STI: una sola botonera arriba. Cada asignatura es una tarjeta partida en dos
-// (prueba semestral | todas las preguntas reales) y, si hay fallos, un botón para repasarlos.
-// Los exámenes se abren en examen.html?u=<asignatura>&t=<semestral|reales|fallos>.
+// (prueba semestral | todas las preguntas reales), un botón de práctica mezclada (preguntas de práctica
+// y reales al azar, con las reales marcadas IMPORTANTE) y, si hay fallos, un botón para repasarlos.
+// Los exámenes se abren en examen.html?u=<asignatura>&t=<semestral|reales|practica|fallos>.
 // Datos: data/indice.js (módulos y unidades) y, en el navegador, la mejor nota y los fallos (comun.js).
 
 const ESTILO = {
@@ -16,32 +17,6 @@ const nFallos = (id) => (fallos()[id] || []).length;
 function superada(id) {
   const n = mejores();
   return (n[`${id}/1`] ?? 0) >= 5 && (n[`${id}/2`] ?? 0) >= 5;
-}
-
-// Saludo a María con un resumen de su progreso guardado.
-function pintarSaludo() {
-  const notas = Object.values(mejores());
-  const unidades = INDICE.modulos.flatMap((m) => m.unidades);
-  const pendientes = unidades.reduce((n, u) => n + nFallos(u.id), 0);
-  const aprobadas = INDICE.modulos.filter((m) => (mejores()[`${m.id}/semestral`] ?? 0) >= 5).length;
-  const media = notas.length ? notas.reduce((a, b) => a + b, 0) / notas.length : null;
-  const n = ALUMNA.nombre;
-  let frase;
-  if (!notas.length) frase = `Bienvenida a tu web de estudio, ${n}. Elige una asignatura y empieza por la prueba semestral: cada respuesta trae su explicación.`;
-  else if (pendientes) frase = `Vas avanzando, ${n}. Tienes ${pendientes} preguntas falladas en los botones rojos «Repasar fallos»: son las que más te ayudan a subir nota.`;
-  else if (aprobadas === INDICE.modulos.length) frase = `¡Lo tienes, ${n}! Has aprobado las cuatro pruebas. Repasa todas las preguntas reales para llegar al examen a tope.`;
-  else frase = `¡Muy bien, ${n}! No tienes fallos pendientes. Sigue con la siguiente asignatura.`;
-  document.getElementById("saludo").innerHTML = `
-    <div>
-      <h2>${saludo()}, ${esc(n)} 👋</h2>
-      <p>${esc(frase)}</p>
-    </div>
-    <div class="cifras">
-      <div class="cifra"><strong>${notas.length}</strong><span>Exámenes hechos</span></div>
-      <div class="cifra"><strong>${media === null ? "—" : media.toFixed(1)}</strong><span>Nota media</span></div>
-      <div class="cifra"><strong>${aprobadas}/${INDICE.modulos.length}</strong><span>Pruebas aprobadas</span></div>
-      <div class="cifra"><strong>${pendientes}</strong><span>Fallos por repasar</span></div>
-    </div>`;
 }
 
 // Botonera: una tarjeta por asignatura con sus dos mitades y, si hay fallos, el repaso.
@@ -62,7 +37,8 @@ function pintarBotonera() {
         <strong class="asig-nota" title="Mejor nota en la prueba semestral">${nota === undefined ? "—" : nota.toFixed(1)}</strong>
       </div>
       <div class="asig-par">${mitad("semestral", "Prueba semestral", `${(INDICE.semestral || {})[m.id] || 40} preguntas`)}${mitad("reales", "Todas las reales", `${reales} preguntas`)}
-      </div>${pendientes ? `
+      </div>
+      <a class="neon c-verde practica-asig" href="${enlace(m.id, "practica")}"><span class="txt">Práctica mezclada</span><small>${PRACTICA} al azar · oficiales = ⭐ IMPORTANTE</small></a>${pendientes ? `
       <a class="neon c-rojo fallos-asig" href="${enlace(m.id, "fallos")}"><span class="txt">Repasar fallos · ${pendientes}</span></a>` : ""}
     </div>`;
   }).join("");
@@ -72,7 +48,6 @@ function pintarBotonera() {
 
 function pintar() {
   pintarBotonera();
-  pintarSaludo();
 }
 // Al volver de un examen con el botón Atrás, actualiza notas y fallos.
 window.addEventListener("pageshow", (e) => { if (e.persisted) pintar(); });
