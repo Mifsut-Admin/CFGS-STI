@@ -38,7 +38,7 @@ function pintarBotonera() {
         <span class="asig-nom">${esc(m.nombre)}</span>
         <strong class="asig-nota" title="Mejor nota en la prueba semestral">${nota === undefined ? "—" : nota.toFixed(1)}</strong>
       </div>
-      <div class="asig-sec eval">⭐ Tests de evaluación · lo importante</div>
+      <div class="asig-sec eval">⭐ Tests de evaluación <span class="imp-maria">IMPORTANTE MARÍA</span></div>
       <div class="asig-par">${mitad("semestral", "Prueba semestral", `${(INDICE.semestral || {})[m.id] || 40} preguntas`)}${mitad("reales", "Todas las reales", `${reales} preguntas`)}
       </div>
 ${pendientes ? `
