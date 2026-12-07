@@ -86,9 +86,11 @@
 
 
 
-    .agente-test-toolbar{display:flex;justify-content:flex-start;margin:0 0 12px}
-    .agente-home-link{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border:1px solid rgba(0,255,255,.55);border-radius:10px;color:#fff;text-decoration:none;font-size:.9rem;font-weight:850;letter-spacing:.08em;background:linear-gradient(135deg,rgba(0,191,255,.2),rgba(142,45,226,.28));box-shadow:0 0 12px rgba(0,255,255,.16);transition:transform .15s,box-shadow .2s,border-color .2s}
-    .agente-home-link:hover{transform:translateY(-2px);border-color:var(--cyan);box-shadow:0 0 18px rgba(0,255,255,.4)}
+    .agente-test-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+    .agente-home-link,.sig-test{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border:1px solid rgba(0,255,255,.55);border-radius:10px;color:#fff;text-decoration:none;font-size:.9rem;font-weight:850;letter-spacing:.08em;background:linear-gradient(135deg,rgba(0,191,255,.2),rgba(142,45,226,.28));box-shadow:0 0 12px rgba(0,255,255,.16);transition:transform .15s,box-shadow .2s,border-color .2s}
+    .sig-test{border-color:rgba(255,190,40,.7);background:linear-gradient(135deg,rgba(255,190,40,.22),rgba(255,120,0,.25));box-shadow:0 0 12px rgba(255,170,0,.3)}
+    .sig-test[hidden]{display:none}
+    .agente-home-link:hover,.sig-test:hover{transform:translateY(-2px);border-color:var(--cyan);box-shadow:0 0 18px rgba(0,255,255,.4)}
     .agente-home-link:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
 
     
@@ -203,6 +205,7 @@
     <section id="quiz-container" role="region" aria-label="Examen">
       <nav class="agente-test-toolbar" aria-label="Navegacion del test">
         <a class="agente-home-link" href="index.html" aria-label="Volver al inicio del plan de estudio">⌂ INICIO</a>
+        <a class="sig-test" href="#" hidden>SIGUIENTE TEST ▶</a>
       </nav>
       <h1>Examen</h1>
       <p id="exam-sub" class="muted" style="text-align:center;margin:-2px 0 12px"></p>
@@ -253,6 +256,7 @@
       <div id="final-msg">Buen trabajo.</div>
       <div id="final-actions">
         <a class="agente-home-link" href="index.html">⌂ INICIO</a>
+        <a class="sig-test" href="#" hidden>SIGUIENTE TEST ▶</a>
         <button id="ovl-restart" class="btn-red">Reiniciar</button>
         <button id="ovl-close">Cerrar</button>
       </div>
@@ -260,9 +264,9 @@
   </div>
 
   <div id="toast" class="toast hidden" role="status"></div>
-  <script src="data/indice.js?v=20261207h"></script>
-  <script src="comun.js?v=20261207h"></script>
-  <script src="fondo.js?v=20261207h"></script>
+  <script src="data/indice.js?v=20261207i"></script>
+  <script src="comun.js?v=20261207i"></script>
+  <script src="fondo.js?v=20261207i"></script>
   <script>
     // Parámetros: ?u=M1_U01&t=1|2|azar|oficial|fallos. Se cargan los archivos de la unidad antes del examen.
     const PARAM = new URLSearchParams(location.search);
@@ -309,6 +313,10 @@
         document.title=titulo+" · Examen Online";
         document.getElementById("exam-sub").textContent=ASIGNATURA.nombre;
         document.querySelectorAll(".agente-home-link").forEach(a=>a.href="index.html#"+ASIGNATURA.id);
+        // Botón «Siguiente test»: Test n → n+1 en las reales; Examen 1 → 2 en los suplementarios. En el último no sale.
+        const sigHref=MODO==="reales"&&nTest>=1&&nTest<nTests?"examen.html?u="+ASIGNATURA.id+"&t=reales&n="+(nTest+1)
+          :MODO==="doc1"?"examen.html?u="+ASIGNATURA.id+"&t=doc2":"";
+        if(sigHref) document.querySelectorAll(".sig-test").forEach(a=>{a.href=sigHref;a.hidden=false;});
         return sel.map(({q,clave,ud},id)=>{
           const opciones=ordenarOpciones(q.o,q.c);
           return {id,clave,ud,oficial:String(clave).startsWith("o"),question:q.p,options:opciones.map(o=>o.texto),correctAnswer:opciones.findIndex(o=>o.correcta),explanation:q.e||""};
