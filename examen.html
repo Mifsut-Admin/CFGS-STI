@@ -260,9 +260,9 @@
   </div>
 
   <div id="toast" class="toast hidden" role="status"></div>
-  <script src="data/indice.js?v=20261207d"></script>
-  <script src="comun.js?v=20261207d"></script>
-  <script src="fondo.js?v=20261207d"></script>
+  <script src="data/indice.js?v=20261207e"></script>
+  <script src="comun.js?v=20261207e"></script>
+  <script src="fondo.js?v=20261207e"></script>
   <script>
     // Parámetros: ?u=M1_U01&t=1|2|azar|oficial|fallos. Se cargan los archivos de la unidad antes del examen.
     const PARAM = new URLSearchParams(location.search);
@@ -299,9 +299,12 @@
           ? ASIGNATURA.unidades.flatMap(u=>(fallos()[u.id]||[]).filter(k=>String(k).startsWith("o")).map(k=>{const s=String(k),o=s.startsWith("o"),b=o?BANCO[u.id+"_oficial"]:BANCO[u.id],q=b&&b[o?Number(s.slice(1)):Number(s)];return q&&{q:normalizar(q),clave:k,ud:u.id};}).filter(Boolean))
           : ASIGNATURA.unidades.flatMap(u=>(BANCO[u.id+"_oficial"]||[]).map((q,i)=>({q:normalizar(q),clave:"o"+i,ud:u.id})));
         if(MODO==="semestral") sel=sel.filter(x=>/sali[oó] en la prueba semestral/i.test(x.q.e||""));
+        // Tests de reales: el n.º n coge 30 seguidas (orden de temas); si no llegan, vuelve al principio y repite.
+        const nTest=Number(PARAM.get("n"))||0, nTests=Math.ceil(sel.length/POR_EXAMEN);
+        if(MODO==="reales"&&nTest>=1&&nTest<=nTests) sel=Array.from({length:Math.min(POR_EXAMEN,sel.length)},(_,j)=>sel[((nTest-1)*POR_EXAMEN+j)%sel.length]);
         sel=barajar(sel);
         if(!sel.length) return null;
-        const titulo=ASIGNATURA.codigo+" · "+(MODO==="fallos"?"REPASAR FALLOS DE EVALUACIÓN":MODOS[MODO].toUpperCase());
+        const titulo=ASIGNATURA.codigo+" · "+(MODO==="fallos"?"REPASAR FALLOS DE EVALUACIÓN":MODO==="reales"&&nTest>=1&&nTest<=nTests?"PREGUNTAS REALES · TEST "+nTest+" DE "+nTests:MODOS[MODO].toUpperCase());
         document.querySelector("h1").textContent=titulo;
         document.title=titulo+" · Examen Online";
         document.getElementById("exam-sub").textContent=ASIGNATURA.nombre;

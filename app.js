@@ -1,7 +1,7 @@
 // Página de inicio CFGS STI: una sola botonera arriba. Cada asignatura es una tarjeta partida en dos
-// en dos bloques separados: TESTS DE EVALUACIÓN (solo preguntas oficiales: prueba semestral, todas las reales
+// en dos bloques separados: TESTS DE EVALUACIÓN (solo preguntas oficiales: prueba semestral, tests de 30 reales
 // y repaso de fallos) y TESTS DE LA DOCUMENTACIÓN (solo preguntas de práctica sacadas del temario).
-// Los exámenes se abren en examen.html?u=<asignatura>&t=<semestral|reales|fallos|doc1|doc2>.
+// Los exámenes se abren en examen.html?u=<asignatura>&t=<semestral|reales&n=<nº>|fallos|doc1|doc2>.
 // Datos: data/indice.js (módulos y unidades) y, en el navegador, la mejor nota y los fallos (comun.js).
 
 const ESTILO = {
@@ -29,6 +29,11 @@ function pintarBotonera() {
     const pendientes = m.unidades.reduce((n, u) => n + nFallosEval(u.id), 0);
     const nota = notas[`${m.id}/semestral`];
     const clase = ESTILO[m.id].clase;
+    // Las preguntas reales se reparten en tests de 30; el último se completa repitiendo preguntas del principio.
+    const testsReales = (total) => Array.from({ length: Math.ceil(total / POR_EXAMEN) }, (_, k) => {
+      const nuevas = Math.min(POR_EXAMEN, total - k * POR_EXAMEN);
+      return mitad(`reales&n=${k + 1}`, `Test ${k + 1}`, nuevas < POR_EXAMEN ? `${nuevas} nuevas + ${POR_EXAMEN - nuevas} de repaso` : `${POR_EXAMEN} preguntas`);
+    }).join("");
     const mitad = (modo, texto, detalle) => `
         <a class="neon ${clase} mitad" href="${enlace(m.id, modo)}"><span class="txt">${texto}</span><small>${detalle}</small></a>`;
     return `
@@ -39,7 +44,9 @@ function pintarBotonera() {
         <strong class="asig-nota" title="Mejor nota en la prueba semestral">${nota === undefined ? "—" : nota.toFixed(1)}</strong>
       </div>
       <div class="asig-sec eval">⭐ Tests de evaluación <span class="imp-maria">IMPORTANTE MARÍA</span></div>
-      <div class="asig-par">${mitad("semestral", "Prueba semestral", `${(INDICE.semestral || {})[m.id] || 40} preguntas`)}${mitad("reales", "Todas las reales", `${reales} preguntas`)}
+      ${mitad("semestral", "Prueba semestral", `${(INDICE.semestral || {})[m.id] || 40} preguntas`).replace("mitad", "mitad semestral-asig")}
+      <div class="asig-sub">Preguntas reales en tests de ${POR_EXAMEN} · ${reales} en total</div>
+      <div class="asig-par reales-par">${testsReales(reales)}
       </div>
 ${pendientes ? `
       <a class="neon c-rojo fallos-asig" href="${enlace(m.id, "fallos")}"><span class="txt">Repasar fallos de evaluación · ${pendientes}</span></a>` : ""}
