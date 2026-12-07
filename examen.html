@@ -293,8 +293,15 @@
 
     /* ---------- Panel lateral ---------- */
     aside#dashboard .card{padding:16px}
-    .ring svg circle:first-child{stroke:rgba(172,232,255,.08)}
-    #ring-progress{filter:drop-shadow(0 0 8px var(--cyan))!important}
+    .ring{width:150px;height:150px;margin:6px auto 12px}
+    .ring svg{width:150px;height:150px;overflow:visible}
+    #ring-progress{transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1)}
+    .anillo-marcas{transform-origin:60px 60px;animation:giro-anillo 40s linear infinite}
+    .anillo-interior{transform-origin:60px 60px;animation:giro-anillo 24s linear infinite reverse}
+    @keyframes giro-anillo{to{transform:rotate(360deg)}}
+    .ring .label{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+    .ring .label small{font:400 .58rem var(--mono);letter-spacing:.24em;color:var(--muted);text-shadow:none}
+    @media (prefers-reduced-motion:reduce){.anillo-marcas,.anillo-interior{animation:none}}
     .ring .label{font:700 1.3rem var(--tit);color:#fff;text-shadow:0 0 12px rgba(98,231,242,.6)}
     aside .row .muted{font:400 .76rem var(--mono);letter-spacing:.16em;text-transform:uppercase}
     aside .row strong{font:700 .95rem var(--tit);letter-spacing:.04em}
@@ -366,8 +373,17 @@
   <aside id="dashboard" aria-label="Panel de control del examen">
     <div class="card">
         <div class="ring" aria-hidden="true">
-            <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="10"></circle><circle id="ring-progress" cx="60" cy="60" r="52" fill="none" stroke="var(--cyan)" stroke-width="10" stroke-linecap="round" stroke-dasharray="327" stroke-dashoffset="327" style="filter:drop-shadow(0 0 6px var(--primary-shadow, .8))"></circle></svg>
-            <div class="label"><span id="ring-label">0%</span></div>
+            <svg viewBox="0 0 120 120">
+              <defs>
+                <linearGradient id="grad-anillo" gradientUnits="userSpaceOnUse" x1="112" y1="40" x2="10" y2="95"><stop offset="0" stop-color="#62e7f2"/><stop offset=".55" stop-color="#9b63f4"/><stop offset="1" stop-color="#ffc857"/></linearGradient>
+                <filter id="brillo-anillo" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              </defs>
+              <circle class="anillo-marcas" cx="60" cy="60" r="58" fill="none" stroke="rgba(172,232,255,.28)" stroke-width="2.5" stroke-dasharray="0.8 5.27"></circle>
+              <circle cx="60" cy="60" r="51" fill="none" stroke="rgba(172,232,255,.07)" stroke-width="5"></circle>
+              <circle id="ring-progress" cx="60" cy="60" r="52" fill="none" stroke="url(#grad-anillo)" stroke-width="5" stroke-linecap="butt" stroke-dasharray="326.728 400" stroke-dashoffset="326.728" filter="url(#brillo-anillo)"></circle>
+              <circle class="anillo-interior" cx="60" cy="60" r="43" fill="rgba(98,231,242,.03)" stroke="rgba(98,231,242,.25)" stroke-width=".8" stroke-dasharray="2 3"></circle>
+            </svg>
+            <div class="label"><span id="ring-label">0%</span><small>PROGRESO</small></div>
         </div>
         <div class="row"><span class="muted">Pregunta</span><strong id="ring-step">1 / 0</strong></div>
         <div class="row"><span class="muted">Precisión</span><strong id="ring-acc">0%</strong></div>
@@ -448,9 +464,9 @@
   </div>
 
   <div id="toast" class="toast hidden" role="status"></div>
-  <script src="data/indice.js?v=20261207p"></script>
-  <script src="comun.js?v=20261207p"></script>
-  <script src="fondo.js?v=20261207p"></script>
+  <script src="data/indice.js?v=20261207q"></script>
+  <script src="comun.js?v=20261207q"></script>
+  <script src="fondo.js?v=20261207q"></script>
   <script>
     // Parámetros: ?u=M1_U01&t=1|2|azar|oficial|fallos. Se cargan los archivos de la unidad antes del examen.
     const PARAM = new URLSearchParams(location.search);
