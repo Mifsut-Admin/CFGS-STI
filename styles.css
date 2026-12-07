@@ -424,7 +424,6 @@ details[open] .flecha { transform: rotate(180deg); box-shadow: 0 0 10px color-mi
 @keyframes parpadeo-imp { 50% { opacity: .25; } }
 @keyframes latido-imp { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); box-shadow: 0 0 22px rgba(255, 60, 60, 1); } }
 .botonera .semestral-asig { min-height: 52px; }
-.asig-sub { font: 400 .66rem var(--mono); letter-spacing: .04em; color: var(--text); opacity: .75; margin-top: 2px; }
 .reales-par .mitad { min-height: 54px; }
 .reales-par .mitad:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .asig-sec.doc { color: #a9b8c9; border-top: 1px dashed rgba(169, 184, 201, .3); padding-top: 10px; margin-top: 2px; }

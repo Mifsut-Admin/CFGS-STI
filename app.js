@@ -44,7 +44,6 @@ function pintarBotonera() {
         <strong class="asig-nota" title="Mejor nota en los tests de preguntas reales">${nota === undefined ? "—" : nota.toFixed(1)}</strong>
       </div>
       <div class="asig-sec eval">⭐ Tests de evaluación <span class="imp-maria">IMPORTANTE MARÍA</span></div>
-      <div class="asig-sub">Preguntas reales en tests de ${POR_EXAMEN} · ${reales} en total</div>
       <div class="asig-par reales-par">${testsReales(reales)}
       </div>
 ${pendientes ? `
