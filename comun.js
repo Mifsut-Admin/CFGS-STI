@@ -8,7 +8,7 @@ const ALUMNA = { nombre: "María", completo: "María Oyonarte" };
 const NOTEBOOK = "https://notebook.google.com/notebook/3e7a706b-d691-46a8-876e-c6b363262ef4/preview";
 
 // Versión de los archivos: cámbiala al publicar para que el navegador no use copias antiguas.
-const VERSION = "20261207g";
+const VERSION = "20261207h";
 
 function saludo() {
   const h = new Date().getHours();
@@ -24,7 +24,7 @@ function mensajeNota(nota) {
   return `Esta vez no ha salido, ${n}, pero cada fallo es una explicación que te acerca al aprobado. Repite las falladas, ¡tú puedes!`;
 }
 const POR_EXAMEN = 30;
-// Tests de la documentación de cada asignatura: 2 exámenes de POR_EXAMEN preguntas (30 + 30).
+// Test suplementarios de cada asignatura: 2 exámenes de POR_EXAMEN preguntas (30 + 30).
 // Examen 1 sale de la 1.ª mitad del banco de cada tema y Examen 2 de la 2.ª mitad.
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -84,6 +84,6 @@ const MODOS = {
   fallos: "Repaso de fallos",
   semestral: "Prueba semestral",
   reales: "Todas las preguntas reales",
-  doc1: "Documentación · Examen 1",
-  doc2: "Documentación · Examen 2",
+  doc1: "Test suplementario · Examen 1",
+  doc2: "Test suplementario · Examen 2",
 };

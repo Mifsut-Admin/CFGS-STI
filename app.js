@@ -1,6 +1,6 @@
 // Página de inicio CFGS STI: una sola botonera arriba. Cada asignatura es una tarjeta partida en dos
 // en dos bloques separados: TESTS DE EVALUACIÓN (solo preguntas oficiales: tests de 30 reales
-// y repaso de fallos) y TESTS DE LA DOCUMENTACIÓN (solo preguntas de práctica sacadas del temario).
+// y repaso de fallos) y TEST SUPLEMENTARIOS (solo preguntas de práctica sacadas del temario).
 // Los exámenes se abren en examen.html?u=<asignatura>&t=<reales&n=<nº>|fallos|doc1|doc2>.
 // Datos: data/indice.js (módulos y unidades) y, en el navegador, la mejor nota y los fallos (comun.js).
 
@@ -49,7 +49,7 @@ function pintarBotonera() {
       </div>
 ${pendientes ? `
       <a class="neon c-rojo fallos-asig" href="${enlace(m.id, "fallos")}"><span class="txt">Repasar fallos de evaluación · ${pendientes}</span></a>` : ""}
-      <div class="asig-sec doc">📘 Tests de la documentación · práctica</div>
+      <div class="asig-sec doc">TEST SUPLEMENTARIOS</div>
       <div class="asig-par">
         <a class="neon c-gris doc-asig" href="${enlace(m.id, "doc1")}"><span class="txt">Examen 1</span><small>${POR_EXAMEN} preguntas</small></a>
         <a class="neon c-gris doc-asig" href="${enlace(m.id, "doc2")}"><span class="txt">Examen 2</span><small>${POR_EXAMEN} preguntas</small></a>
