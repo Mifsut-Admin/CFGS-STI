@@ -234,39 +234,6 @@
     };
   };
 
-  // 3b. Estado de los pabellones: las cuatro asignaturas con su barra de progreso.
-  const pabellones = () => ({
-    d: 6,
-    ev: INDICE.modulos.map((_, i) => [0.6 + i * 0.9, "linea"]),
-    f(t) {
-      const y0 = V ? 150 : 115;
-      texto("ESTADO DE LOS PABELLONES", M, y0, { tam: V ? 24 : 26, color: NAR });
-      ctx.fillStyle = "rgba(255,132,0,.5)"; ctx.fillRect(M, y0 + 24, CW, 2);
-      INDICE.modulos.forEach((m, i) => {
-        const p = (t - 0.6 - i * 0.9) / 0.5;
-        if (p <= 0) return;
-        const hechas = m.unidades.filter((u) => superada(u.id)).length, total = m.unidades.length;
-        const llenado = suave((t - 1 - i * 0.9) / 1.2) * (hechas / total);
-        ctx.globalAlpha = lim(p);
-        if (V) {
-          const y = 270 + i * 235;
-          texto(m.codigo, M, y, { tam: 40, tipo: TIT, peso: 700, color: NAR });
-          texto(`${hechas}/${total}`, W - M, y, { tam: 34, tipo: TIT, peso: 700, alin: "right" });
-          fuente(24);
-          partir(m.nombre, CW).slice(0, 2).forEach((l, k) => texto(l, M, y + 52 + k * 32, { tam: 24, color: BLANCO, brillo: 4 }));
-          barraProgreso(M, y + 130, CW, 22, llenado);
-        } else {
-          const y = 215 + i * 112;
-          texto(m.codigo, M, y, { tam: 34, tipo: TIT, peso: 700, color: NAR });
-          fuente(24); texto(recortar(m.nombre, CW - 330), M + 190, y, { tam: 24, color: BLANCO, brillo: 4 });
-          texto(`${hechas}/${total}`, W - M, y, { tam: 30, tipo: TIT, peso: 700, alin: "right" });
-          barraProgreso(M, y + 32, CW, 22, llenado);
-        }
-        ctx.globalAlpha = 1;
-      });
-    },
-  });
-
   // 4. Ficha del sujeto: foto como cámara de vigilancia con reconocimiento facial y datos tecleados.
   const ficha = (filas) => ({
     d: 5.6,
@@ -388,38 +355,6 @@
     return { u, href: enlace(u.id, t) };
   }
 
-  function clipIntro() {
-    const notas = Object.values(mejores());
-    const unidades = INDICE.modulos.flatMap((m) => m.unidades.map((u) => ({ ...u, codigo: m.codigo })));
-    const superadas = unidades.filter((u) => superada(u.id)).length;
-    const fallosTotal = unidades.reduce((n, u) => n + nFallos(u.id), 0);
-    const media = notas.length ? notas.reduce((a, b) => a + b, 0) / notas.length : null;
-    const sig = siguienteExamen(unidades);
-    const sub = fallosTotal ? `Tienes ${fallosTotal} fallos retenidos. Libéralos con el botón rojo «Repaso de fallos» de cada unidad.`
-      : !sig ? "Has abierto todas las celdas. Repasa y sal por la puerta grande."
-      : notas.length ? `Siguiente celda: ${sig.u.codigo} · U${sig.u.n}. Cada unidad aprobada abre una puerta.`
-      : "Cada unidad aprobada abre una celda. Empieza por la primera.";
-    return {
-      archivo: "EXPEDIENTE_MARIA.MP4", cam: 1,
-      ir: sig ? { href: sig.href, texto: `▶ Empezar ${sig.u.codigo} · U${sig.u.n}` } : { href: "#" + (INDICE.modulos.find((m) => m.unidades.some((u) => nFallos(u.id)))?.id || "M1"), texto: "▶ Repasar fallos" },
-      ...secuencia([
-        arranque(["SISTEMA STI-IA · v26.11", "CONEXIÓN CON CONTROL… OK", "ANALIZANDO EXPEDIENTE…", "ACCESO CONCEDIDO"], "EXPEDIENTE_MARIA.MP4"),
-        portada("ARCHIVO RECUPERADO", "Expediente de estudio · Sistemas de Telecomunicaciones e Informáticos"),
-        ficha([
-          ["SUJETO", mayus(ALUMNA.completo)],
-          ["PROGRAMA", "CFGS STI · TELECOMUNICACIONES"],
-          ["EXÁMENES REALIZADOS", String(notas.length)],
-          ["NOTA MEDIA", media === null ? "SIN DATOS" : coma(media)],
-          ["UNIDADES SUPERADAS", `${superadas} / ${unidades.length}`],
-          ["FALLOS RETENIDOS", String(fallosTotal)],
-        ]),
-        pabellones(),
-        cuenta(),
-        final(sig ? "ÚNICA SALIDA: APROBAR" : "LIBERTAD CONDICIONAL", sub, sig ? "ELIGE UNA CELDA Y EMPIEZA" : "REPASA Y SUBE NOTA"),
-      ]),
-    };
-  }
-
   function clipModulo(m, num) {
     const hechas = m.unidades.filter((u) => superada(u.id)).length;
     const propias = Object.entries(mejores()).filter(([k]) => k.startsWith(m.id + "_")).map(([, v]) => v);
@@ -449,8 +384,7 @@
   }
 
   const LISTA = [
-    { id: "intro", nombre: "Expediente", crear: clipIntro },
-    ...INDICE.modulos.map((m, i) => ({ id: m.id, nombre: m.codigo, crear: () => clipModulo(m, i + 2) })),
+    ...INDICE.modulos.map((m, i) => ({ id: m.id, nombre: m.codigo, crear: () => clipModulo(m, i + 1) })),
   ];
 
   // ---------- Pintado de cada fotograma ----------
