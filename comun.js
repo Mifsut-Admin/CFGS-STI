@@ -8,7 +8,7 @@ const ALUMNA = { nombre: "María", completo: "María Oyonarte" };
 const NOTEBOOK = "https://notebook.google.com/notebook/3e7a706b-d691-46a8-876e-c6b363262ef4/preview";
 
 // Versión de los archivos: cámbiala al publicar para que el navegador no use copias antiguas.
-const VERSION = "20261207n";
+const VERSION = "20261207o";
 
 function saludo() {
   const h = new Date().getHours();
@@ -29,10 +29,20 @@ const POR_EXAMEN = 30;
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+// Generador de azar. Por defecto es el normal; un examen puede cambiarlo por uno «con semilla»
+// para que el mismo test salga siempre igual (mismas preguntas, mismo orden) aunque se recargue.
+let azar = Math.random;
+function semilla(texto) {
+  let h = 1779033703 ^ texto.length;
+  for (let i = 0; i < texto.length; i++) { h = Math.imul(h ^ texto.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
+  let s = h >>> 0;
+  return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
 function barajar(lista) {
   const a = lista.slice();
   for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(azar() * (i + 1));
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;

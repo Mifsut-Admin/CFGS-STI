@@ -448,14 +448,16 @@
   </div>
 
   <div id="toast" class="toast hidden" role="status"></div>
-  <script src="data/indice.js?v=20261207n"></script>
-  <script src="comun.js?v=20261207n"></script>
-  <script src="fondo.js?v=20261207n"></script>
+  <script src="data/indice.js?v=20261207o"></script>
+  <script src="comun.js?v=20261207o"></script>
+  <script src="fondo.js?v=20261207o"></script>
   <script>
     // Parámetros: ?u=M1_U01&t=1|2|azar|oficial|fallos. Se cargan los archivos de la unidad antes del examen.
     const PARAM = new URLSearchParams(location.search);
     const UNIDAD = PARAM.get("u") || "";
     const MODO = MODOS[PARAM.get("t")] ? PARAM.get("t") : "1";
+    // Cada test sale siempre igual al recargar (F5). Solo el modo «Aleatorio» cambia cada vez.
+    if (MODO !== "azar") azar = semilla(UNIDAD + "|" + MODO + "|" + (PARAM.get("n") || ""));
     // Con ?u=M1..M4 y t=semestral|reales se junta lo oficial de todas las unidades de la asignatura.
     const ASIGNATURA = INDICE.modulos.find((m) => m.id === UNIDAD) || null;
     const ENCONTRADO = ASIGNATURA ? { modulo: ASIGNATURA, unidad: null } : buscar(UNIDAD);
