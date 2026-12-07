@@ -260,9 +260,9 @@
   </div>
 
   <div id="toast" class="toast hidden" role="status"></div>
-  <script src="data/indice.js?v=20261207c"></script>
-  <script src="comun.js?v=20261207c"></script>
-  <script src="fondo.js?v=20261207c"></script>
+  <script src="data/indice.js?v=20261207d"></script>
+  <script src="comun.js?v=20261207d"></script>
+  <script src="fondo.js?v=20261207d"></script>
   <script>
     // Parámetros: ?u=M1_U01&t=1|2|azar|oficial|fallos. Se cargan los archivos de la unidad antes del examen.
     const PARAM = new URLSearchParams(location.search);
@@ -274,7 +274,7 @@
     if (ASIGNATURA) {
       ASIGNATURA.unidades.forEach((u) => {
         // Evaluación (semestral, reales, fallos): solo preguntas oficiales. Documentación: solo las de práctica.
-        if (MODO === "documentacion") { document.write('<script src="data/' + u.id + '.js?v=' + VERSION + '"><\/script>'); return; }
+        if (MODO === "doc1" || MODO === "doc2") { document.write('<script src="data/' + u.id + '.js?v=' + VERSION + '"><\/script>'); return; }
         if (MODO === "fallos" && !(fallos()[u.id] || []).some((k) => String(k).startsWith("o"))) return;
         if (esOficial(u.id)) document.write('<script src="data/' + u.id + '_oficial.js?v=' + VERSION + '"><\/script>');
       });
@@ -291,8 +291,10 @@
     function construirExamen(){
       if(ASIGNATURA){
         // Cada pregunta lleva su unidad (ud) para apuntar el fallo en la unidad correcta.
-        let sel=MODO==="documentacion"
-          ? barajar(ASIGNATURA.unidades.flatMap(u=>(BANCO[u.id]||[]).map((q,i)=>({q:normalizar(q),clave:i,ud:u.id})))).slice(0,DOCUMENTACION)
+        // Documentación: Examen 1 = 1.ª mitad del banco de cada tema, Examen 2 = 2.ª mitad; 30 al azar.
+        const mitadDoc=MODO==="doc1"?0:1;
+        let sel=MODO==="doc1"||MODO==="doc2"
+          ? barajar(ASIGNATURA.unidades.flatMap(u=>(BANCO[u.id]||[]).map((q,i)=>({q:normalizar(q),clave:i,ud:u.id})).slice(mitadDoc*POR_EXAMEN,(mitadDoc+1)*POR_EXAMEN))).slice(0,POR_EXAMEN)
           : MODO==="fallos"
           ? ASIGNATURA.unidades.flatMap(u=>(fallos()[u.id]||[]).filter(k=>String(k).startsWith("o")).map(k=>{const s=String(k),o=s.startsWith("o"),b=o?BANCO[u.id+"_oficial"]:BANCO[u.id],q=b&&b[o?Number(s.slice(1)):Number(s)];return q&&{q:normalizar(q),clave:k,ud:u.id};}).filter(Boolean))
           : ASIGNATURA.unidades.flatMap(u=>(BANCO[u.id+"_oficial"]||[]).map((q,i)=>({q:normalizar(q),clave:"o"+i,ud:u.id})));
