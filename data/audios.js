@@ -1,10 +1,13 @@
-// Podcasts de estudio hechos con NotebookLM (dos presentadores, análisis en profundidad).
-// Clave = unidad (Mx_Uyy) o resumen de la asignatura (Mx_RES).
-// a = archivo dentro de audios/, d = duración "mm:ss". Si falta una clave, el episodio sale «En preparación».
 window.AUDIOS = {
   "M1_U01": { a: "M1_U01.m4a", d: "25:14" },
+  "M1_U03": { a: "M1_U03.m4a", d: "15:08" },
+  "M1_U04": { a: "M1_U04.m4a", d: "18:31" },
+  "M1_U05": { a: "M1_U05.m4a", d: "15:07" },
   "M1_U07": { a: "M1_U07.m4a", d: "15:34" },
   "M1_U08": { a: "M1_U08.m4a", d: "23:33" },
+  "M2_U04": { a: "M2_U04.m4a", d: "18:56" },
+  "M2_U05": { a: "M2_U05.m4a", d: "15:04" },
+  "M2_U06": { a: "M2_U06.m4a", d: "21:35" },
   "M3_U01": { a: "M3_U01.m4a", d: "25:22" },
   "M3_U02": { a: "M3_U02.m4a", d: "17:48" },
   "M3_U03": { a: "M3_U03.m4a", d: "20:45" },
