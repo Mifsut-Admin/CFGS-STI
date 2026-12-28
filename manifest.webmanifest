@@ -1,0 +1,24 @@
+{
+  "name": "María Oyonarte · CFGS STI",
+  "short_name": "CFGS STI",
+  "description": "Tests y podcasts de estudio del CFGS Sistemas de Telecomunicaciones e Informáticos.",
+  "lang": "es",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#160d1d",
+  "icons": [
+    { "src": "img/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "img/icono-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Podcasts de estudio", "url": "./#podcasts", "icons": [{ "src": "img/icono-192.png", "sizes": "192x192" }] }
+  ],
+  "screenshots": [
+    { "src": "img/captura-pc.webp", "sizes": "1366x850", "type": "image/webp", "form_factor": "wide", "label": "Tests y podcasts por asignatura" },
+    { "src": "img/captura-movil.webp", "sizes": "390x844", "type": "image/webp", "form_factor": "narrow", "label": "Tests y podcasts por asignatura" }
+  ]
+}

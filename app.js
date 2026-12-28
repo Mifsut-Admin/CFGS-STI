@@ -198,3 +198,20 @@ function pintar() {
 window.addEventListener("pageshow", (e) => { if (e.persisted) pintar(); });
 pintar();
 pintarPodcasts();
+
+// ---------- Instalar la web como aplicación ----------
+// Chrome y Edge avisan (beforeinstallprompt) cuando la web se puede instalar: entonces aparece el botón.
+// Si ya está instalada o el navegador no lo permite (Safari: Compartir → Añadir a pantalla de inicio), no se muestra.
+(() => {
+  const boton = document.getElementById("instalar");
+  if (!boton) return;
+  let aviso = null;
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); aviso = e; boton.hidden = false; });
+  boton.addEventListener("click", async () => {
+    if (!aviso) return;
+    aviso.prompt();
+    await aviso.userChoice;
+    aviso = null; boton.hidden = true;
+  });
+  window.addEventListener("appinstalled", () => { boton.hidden = true; });
+})();
