@@ -11,11 +11,12 @@ Cada unidad tiene **60 preguntas** tipo test elaboradas a partir del temario, re
 | Configuración de infraestructuras de sistemas de telecomunicaciones | 9 |
 | Elementos de sistemas de telecomunicaciones | 6 |
 | Gestión de proyectos de instalaciones de telecomunicaciones | 8 |
-| Itinerario personal para la empleabilidad I | 9 |
 
-## Vídeos «Archivo recuperado»
+## Podcasts de estudio
 
-En la página de inicio hay un reproductor con 5 vídeos animados (uno de expediente general y uno por asignatura) con estética de cámara de vigilancia: terminal, fallos de señal, ficha con la foto, celdas liberadas o bloqueadas según las unidades superadas y cuenta atrás. No son archivos de vídeo: se dibujan en el navegador con `<canvas>` a partir del progreso guardado, así que cambian según se avanza. Tienen sonido sintetizado, formato horizontal (16:9) o vertical (9:16), y el botón «Descargar» los graba como `.mp4` o `.webm` (Chrome o Edge; no funciona abriendo la web como archivo local).
+Debajo de los tests hay una sección de podcasts hechos con NotebookLM a partir del temario: dos presentadores explican cada tema (análisis en profundidad, unos 15-25 minutos) y hay un resumen general por asignatura. El reproductor recuerda por dónde iba cada episodio, marca los escuchados, permite saltar 15 s, cambiar la velocidad y pasa solo al siguiente tema. Los audios están en `audios/` y la lista en `data/audios.js`.
+
+(Itinerario personal para la empleabilidad I está convalidada y no aparece en la web.)
 
 ## Uso
 
@@ -27,9 +28,9 @@ Los exámenes siguen el formato de evaluación: panel con progreso y navegador d
 
 ## Estructura
 
-- `index.html`, `styles.css`, `app.js`: página de inicio (una sola botonera arriba: cada asignatura partida en prueba semestral | todas las preguntas reales, más repaso de fallos).
+- `index.html`, `styles.css`, `app.js`: página de inicio (una sola botonera arriba: cada asignatura con sus tests de evaluación y suplementarios) y podcasts).
 - `examen.html`: página de examen (`examen.html?u=M1_U01&t=1|2|azar|oficial|fallos`).
-- `videos.js`: vídeos «Archivo recuperado» (escenas, reproductor, sonido y descarga).
+- `data/audios.js`: podcasts publicados (archivo y duración de cada episodio).
 - `comun.js`: utilidades compartidas (barajado, notas y fallos guardados).
 - `data/indice.js`: módulos y unidades; `listas` indica qué unidades están publicadas.
 - `data/Mx_Uyy.js`: preguntas de cada unidad. La primera opción de `r` es la correcta (la web baraja las opciones en cada intento) y `e` es la explicación.
