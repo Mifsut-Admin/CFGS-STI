@@ -14,7 +14,7 @@ Cada unidad tiene **60 preguntas** tipo test elaboradas a partir del temario, re
 
 ## Podcasts de estudio
 
-Cada asignatura tiene su pestaña con los tests y sus podcasts hechos con NotebookLM a partir del temario: dos presentadores explican cada tema (análisis en profundidad, unos 15-25 minutos) y hay un resumen general por asignatura. El reproductor recuerda por dónde iba cada episodio, marca los escuchados, permite saltar 15 s, cambiar la velocidad y pasa solo al siguiente tema. Los audios están en `audios/` y la lista en `data/audios.js`.
+Debajo de los tests hay una sección de podcasts hechos con NotebookLM a partir del temario: dos presentadores explican cada tema (análisis en profundidad, unos 15-25 minutos) y hay un resumen general por asignatura. El reproductor recuerda por dónde iba cada episodio, marca los escuchados, permite saltar 15 s, cambiar la velocidad y pasa solo al siguiente tema. Los audios están en `audios/` y la lista en `data/audios.js`.
 
 (Itinerario personal para la empleabilidad I está convalidada y no aparece en la web.)
 
@@ -28,7 +28,7 @@ Los exámenes siguen el formato de evaluación: panel con progreso y navegador d
 
 ## Estructura
 
-- `index.html`, `styles.css`, `app.js`: página de inicio: «Continuar» (lo último que se hizo), «Mi progreso» por asignatura, una pestaña por asignatura (tests de evaluación, suplementarios y podcasts) y reproductor de podcasts fijo abajo.
+- `index.html`, `styles.css`, `app.js`: página de inicio (una sola botonera arriba: cada asignatura con sus tests de evaluación y suplementarios) y podcasts).
 - `examen.html`: página de examen (`examen.html?u=M1_U01&t=1|2|azar|oficial|fallos`).
 - `data/audios.js`: podcasts publicados (archivo y duración de cada episodio).
 - `comun.js`: utilidades compartidas (barajado, notas y fallos guardados).
